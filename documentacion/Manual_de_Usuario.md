@@ -127,14 +127,14 @@ sola y las cuentas con pedidos no se borran para no romper el historial.
 
 ## 4. Problemas frecuentes
 
-| síntoma | causa probable | qué hacer |
-|---|---|---|
-| "No se pudo conectar con el servidor" | El servidor Node no está corriendo | `cd server && npm start` |
-| El catálogo aparece vacío | Falta cargar libros | `cd server && npm run seed` |
-| "Credenciales inválidas" | Email o contraseña incorrectos | Revisar mayúsculas; usar los usuarios de prueba de la sección 1 |
-| La sesión se cierra sola | El token vence a las 24 h, o se cerró la pestaña | Volver a ingresar |
-| El panel dice "necesita una sesión de gerente" | Se entró con un usuario comprador | Cerrar sesión e ingresar como `admin@libreria.com` |
-| El selector de rol vuelve atrás solo | El backend rechazó el cambio (token vencido o sesión de comprador) | Volver a ingresar como gerente y reintentar |
+| síntoma                                        | causa probable                                                     | qué hacer                                                       |
+| ---------------------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------- |
+| "No se pudo conectar con el servidor"          | El servidor Node no está corriendo                                 | `cd server && npm start`                                        |
+| El catálogo aparece vacío                      | Falta cargar libros                                                | `cd server && npm run seed`                                     |
+| "Credenciales inválidas"                       | Email o contraseña incorrectos                                     | Revisar mayúsculas; usar los usuarios de prueba de la sección 1 |
+| La sesión se cierra sola                       | El token vence a las 24 h, o se cerró la pestaña                   | Volver a ingresar                                               |
+| El panel dice "necesita una sesión de gerente" | Se entró con un usuario comprador                                  | Cerrar sesión e ingresar como `admin@libreria.com`              |
+| El selector de rol vuelve atrás solo           | El backend rechazó el cambio (token vencido o sesión de comprador) | Volver a ingresar como gerente y reintentar                     |
 
 ## 5. Qué queda afuera de esta versión
 
