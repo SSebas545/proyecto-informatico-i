@@ -13,11 +13,46 @@
 // Guarda capturas en documentacion/capturas/. Sale con rc=1 si algo falla.
 const path = require('path');
 const fs = require('fs');
+const os = require('os');
 const assert = require('assert');
 const { chromium } = require('playwright');
 
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:3000';
 const CAPTURAS = path.join(__dirname, '..', 'documentacion', 'capturas');
+
+// Playwright pide la versión exacta que trae el paquete. Si el MCP se
+// actualizó y esa versión no está descargada, `chromium.launch()` falla con
+// "Executable doesn't exist". En esa máquina suele haber otro Chromium en la
+// caché: se usa ese en lugar de bajar 150 MB de nuevo.
+function chromiumDisponible() {
+  try {
+    if (fs.existsSync(chromium.executablePath())) return undefined;
+  } catch {
+    // executablePath() también puede fallar si no hay nada instalado.
+  }
+
+  const cache = path.join(os.homedir(), '.cache', 'ms-playwright');
+  let entradas = [];
+  try {
+    entradas = fs.readdirSync(cache);
+  } catch {
+    return undefined;
+  }
+
+  const version = (nombre) => Number((nombre.match(/(\d+)$/) || [])[1] || 0);
+  const builds = entradas
+    .filter((nombre) => /^chromium-\d+$/.test(nombre))
+    .sort((a, b) => version(b) - version(a));
+
+  for (const build of builds) {
+    const carpeta = path.join(cache, build);
+    for (const sub of fs.readdirSync(carpeta)) {
+      const binario = path.join(carpeta, sub, 'chrome');
+      if (fs.existsSync(binario)) return binario;
+    }
+  }
+  return undefined;
+}
 
 // Regla medida: un locator por texto puede caer en un nodo oculto y colgarse
 // esperando `visible` (verificaciones.md:2322). Se filtra por visible=true.
@@ -35,7 +70,9 @@ const esperarLibros = (pagina, condicion, descripcion) => pagina.waitForFunction
 async function main() {
   fs.mkdirSync(CAPTURAS, { recursive: true });
 
-  const navegador = await chromium.launch();
+  const ejecutable = chromiumDisponible();
+  if (ejecutable) console.log(`  (usando Chromium de ${ejecutable})`);
+  const navegador = await chromium.launch(ejecutable ? { executablePath: ejecutable } : {});
   try {
     const contexto = await navegador.newContext({ viewport: { width: 1360, height: 900 } });
     const pagina = await contexto.newPage();
