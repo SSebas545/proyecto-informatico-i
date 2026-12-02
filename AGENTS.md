@@ -1,12 +1,13 @@
 # Proyecto Informático I — Los Patismos
 
-Sistema de gestión de librería. La etapa actual es la **3**: frontend funcional
-contra MySQL, diagramas cerrados y manual de usuario. La entrega es el
-**2026-11-18**.
+Sistema de gestión de librería. La etapa **3** está cerrada al 2026-12-02:
+frontend funcional contra MariaDB, diagramas definitivos, manual de usuario y
+documentos de defensa.
 
 ## Stack
 
-HTML5, CSS3, JavaScript (módulos, sin frameworks), Node.js y MySQL (MariaDB).
+HTML5, CSS3, JavaScript (módulos, sin frameworks), Node.js + Express 5 y
+MariaDB (misma familia que MySQL, driver `mysql2`).
 
 ## Dónde está cada cosa
 
@@ -14,10 +15,13 @@ HTML5, CSS3, JavaScript (módulos, sin frameworks), Node.js y MySQL (MariaDB).
 |---|---|
 | frontend funcional | `frontend/` (`index.html` tienda, `admin.html` panel) |
 | API + base de datos | `server/` (Express 5, 21 rutas en `index.js` + 3 en routers propios, 65 tests) |
+| entregas | `documentacion/` (`Entrega_Etapa1/2/3`, manual, matriz, presupuesto, `Base_de_Datos.md`, `Defensa_y_Presentacion.md`) |
+| diagramas finales | `documentacion/diagramas/` (PNG) |
+| evidencia | `documentacion/capturas/` |
 | wireframes (etapa 2) | `wireframes/` |
 | casos de uso | `casos_de_uso/` |
-| documentación | `documentacion/` (matriz, presupuesto, manual, diagramas) |
-| scripts de herramientas | `herramientas/` (exportar diagramas, prueba Playwright) |
+| scripts de herramientas | `herramientas/` (`generar-diagramas.py`, `prueba-playwright.cjs`) |
+| material descartado | `experimental/` (fuentes draw.io, planillas, exports viejos) |
 
 ## Cómo levantar
 
@@ -34,10 +38,11 @@ Login de prueba: `admin@libreria.com` / `12345678` (gerente).
 
 | comando | qué prueba |
 |---|---|
-| `cd server && npm test` | 65/65 tests de la API (medido el 2026-11-13) |
-| `npm run seed` | catálogo con libros, sin duplicar si se repite |
-| `bash herramientas/exportar-diagramas.sh` | PNG + SVG de cada `.drawio` |
-| `NODE_PATH=/usr/lib/node_modules/@playwright/mcp/node_modules node herramientas/prueba-playwright.cjs` | 11 pasos de humo del frontend (requiere el servidor levantado y MySQL) |
+| `cd server && npm test` | 65/65 tests de la API (medido el 2026-12-02) |
+| `npm run seed` | 15 libros, sin duplicar si se repite |
+| `npm run demo:limpiar` | deja 0 pedidos y el stock del catálogo |
+| `python3 herramientas/generar-diagramas.py` | los 4 PNG de `documentacion/diagramas/` |
+| `NODE_PATH=/usr/lib/node_modules/@playwright/mcp/node_modules node herramientas/prueba-playwright.cjs` | 11 pasos de humo del frontend (requiere el servidor levantado y MariaDB) |
 
 ## Reglas del proyecto
 
@@ -66,5 +71,8 @@ Antes de tocar diagramas o documentación, leer las notas del vault:
   (`frontend/js/usuarios.js`) pero sólo lista y cambia roles: no crea ni borra
   cuentas. CU-07 se expone por API y todavía no tiene pantalla. Está declarado
   en `documentacion/Matriz_Trazabilidad.md`.
-- `documentacion/*.drawio` es la fuente; los `.png` y `.svg` se regeneran con
-  `herramientas/exportar-diagramas.sh`.
+- Los diagramas finales se generan con `herramientas/generar-diagramas.py`
+  (matplotlib → PNG). Las fuentes `.drawio` y los exports viejos están en
+  `experimental/`, fuera de la entrega.
+- El catálogo tiene 15 libros; `El arte de la guerra` queda en stock 0 a
+  propósito para mostrar el estado "sin stock".

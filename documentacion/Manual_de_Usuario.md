@@ -4,7 +4,8 @@ Sistema de gestión de la librería **Los Patismos**. Tiene dos recorridos: el d
 quien compra (catálogo y carrito) y el de quien gestiona (panel del gerente).
 
 Capturas de referencia en `documentacion/capturas/`:
-`01-catalogo.png`, `02-detalle.png`, `03-carrito.png`, `04-panel-gerente.png`.
+`01-catalogo.png`, `02-detalle.png`, `03-carrito.png`, `04-panel-gerente.png`,
+`05-panel-usuarios.png`.
 
 ## 1. Antes de empezar
 
@@ -18,7 +19,7 @@ Desde la carpeta `server/`:
 
 ```bash
 npm install          # solo la primera vez
-npm run seed         # carga 12 libros de ejemplo (se puede repetir)
+npm run seed         # carga 15 libros de ejemplo (se puede repetir)
 npm start            # levanta API y frontend en http://localhost:3000
 ```
 
@@ -135,6 +136,7 @@ sola y las cuentas con pedidos no se borran para no romper el historial.
 | La sesión se cierra sola                       | El token vence a las 24 h, o se cerró la pestaña                   | Volver a ingresar                                               |
 | El panel dice "necesita una sesión de gerente" | Se entró con un usuario comprador                                  | Cerrar sesión e ingresar como `admin@libreria.com`              |
 | El selector de rol vuelve atrás solo           | El backend rechazó el cambio (token vencido o sesión de comprador) | Volver a ingresar como gerente y reintentar                     |
+| Quedaron pedidos de prueba y el stock bajó     | Se corrió la prueba de humo o una compra de muestra                | `cd server && npm run demo:limpiar`                             |
 
 ## 5. Qué queda afuera de esta versión
 

@@ -8,7 +8,9 @@ Backend Node.js para el sistema de gestión de librería "Los Patismos".
 server/
 ├── .env                # Configuración de entorno (DB, JWT, Puerto)
 ├── index.js            # Punto de entrada y rutas generales
-├── database.js         # Conexión y operaciones de base de datos
+├── database.js         # Conexión, esquema de las 7 tablas y transacciones
+├── seed-libros.js      # Catálogo de ejemplo (15 libros, idempotente)
+├── reiniciar-demo.js   # Borra pedidos y repone stock para la demo
 ├── rutas-usuarios.js   # CU-12: listar usuarios y cambiar rol (sólo gerente)
 ├── rutas-recomendaciones.js  # CU-07: sugerencias del cliente
 ├── test/               # Pruebas con `npm test` (base de datos simulada)
@@ -22,7 +24,7 @@ Cada router nuevo se exporta como fábrica —`module.exports =
 ## Dependencias
 
 - `express` - Framework web para Node.js
-- `mysql2` - Conexión a MySQL
+- `mysql2` - Conexión a MySQL / MariaDB
 - `bcryptjs` - Hashing de contraseñas
 - `jsonwebtoken` - Autenticación por JWT
 - `cors` - CORS habilitado para desarrollo
@@ -34,7 +36,7 @@ Cada router nuevo se exporta como fábrica —`module.exports =
 cd server
 npm install      # solo la primera vez
 cp .env.example .env   # y completar los valores reales
-npm run seed     # carga 12 libros de ejemplo (idempotente)
+npm run seed     # carga 15 libros de ejemplo (idempotente)
 npm start        # API + frontend en http://localhost:3000
 ```
 
@@ -52,9 +54,10 @@ reales. La plantilla trae las claves con valores de mentira a propósito: el
 Claves: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`,
 `JWT_SECRET`, `PORT`, `NODE_ENV` y, opcional, `CORS_ORIGIN`.
 
-### Base de Datos MySQL
+### Base de Datos MariaDB
 
-La base de datos `libreria_db` debe estar disponible en MySQL. El servidor creará automáticamente las tablas al iniciar por primera vez:
+La base de datos `libreria_db` debe estar disponible en MariaDB (o MySQL: es la
+misma familia y el mismo driver). El servidor creará automáticamente las tablas al iniciar por primera vez:
 
 - `usuarios` - Usuarios del sistema (clientes y gerentes)
 - `categorias` - Categorías de libros (Ficción, Arte, Tecnología, etc.)
@@ -71,6 +74,14 @@ La base de datos `libreria_db` debe estar disponible en MySQL. El servidor crear
 ```bash
 cd server
 node -e "require('./database').inicializar().then(() => console.log('DB initialized')).catch(e => console.error(e))"
+```
+
+### Cargar el catálogo de ejemplo
+
+```bash
+cd server
+npm run seed          # crea los 15 libros si faltan, sin duplicar
+npm run demo:limpiar  # borra pedidos y repone el stock del catálogo
 ```
 
 ### Iniciar el servidor
