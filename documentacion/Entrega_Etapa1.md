@@ -2,7 +2,7 @@
 
 ## Documento de referencia
 
-Este documento describe el contenido del archivo PDF `Proyecto_Informatico_I_Etapa1.pdf` por si no se puede visualizar la imagen.
+Este documento describe el contenido del archivo PDF `Entrega_Etapa1.pdf` por si no se puede visualizar la imagen.
 
 ---
 

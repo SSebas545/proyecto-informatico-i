@@ -6,16 +6,25 @@ Backend Node.js para el sistema de gestión de librería "Los Patismos".
 
 ```
 server/
-├── .env              # Configuración de entorno (DB, JWT, Puerto)
-├── index.js          # Punto de entrada del servidor
-├── database.js       # Conexión y operaciones de base de datos
-└── package.json      # Dependencias del proyecto
+├── .env                # Configuración de entorno (DB, JWT, Puerto)
+├── index.js            # Punto de entrada y rutas generales
+├── database.js         # Conexión, esquema de las 7 tablas y transacciones
+├── seed-libros.js      # Catálogo de ejemplo (15 libros, idempotente)
+├── reiniciar-demo.js   # Borra pedidos y repone stock para la demo
+├── rutas-usuarios.js   # CU-12: listar usuarios y cambiar rol (sólo gerente)
+├── rutas-recomendaciones.js  # CU-07: sugerencias del cliente
+├── test/               # Pruebas con `npm test` (base de datos simulada)
+└── package.json        # Dependencias del proyecto
 ```
+
+Cada router nuevo se exporta como fábrica —`module.exports =
+(autenticarToken) => router`— y se monta en `index.js` con
+`app.use(require('./rutas-x')(autenticarToken))`, así no duplica el middleware.
 
 ## Dependencias
 
 - `express` - Framework web para Node.js
-- `mysql2` - Conexión a MySQL
+- `mysql2` - Conexión a MySQL / MariaDB
 - `bcryptjs` - Hashing de contraseñas
 - `jsonwebtoken` - Autenticación por JWT
 - `cors` - CORS habilitado para desarrollo
@@ -27,7 +36,7 @@ server/
 cd server
 npm install      # solo la primera vez
 cp .env.example .env   # y completar los valores reales
-npm run seed     # carga 12 libros de ejemplo (idempotente)
+npm run seed     # carga 15 libros de ejemplo (idempotente)
 npm start        # API + frontend en http://localhost:3000
 ```
 
@@ -45,9 +54,10 @@ reales. La plantilla trae las claves con valores de mentira a propósito: el
 Claves: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`,
 `JWT_SECRET`, `PORT`, `NODE_ENV` y, opcional, `CORS_ORIGIN`.
 
-### Base de Datos MySQL
+### Base de Datos MariaDB
 
-La base de datos `libreria_db` debe estar disponible en MySQL. El servidor creará automáticamente las tablas al iniciar por primera vez:
+La base de datos `libreria_db` debe estar disponible en MariaDB (o MySQL: es la
+misma familia y el mismo driver). El servidor creará automáticamente las tablas al iniciar por primera vez:
 
 - `usuarios` - Usuarios del sistema (clientes y gerentes)
 - `categorias` - Categorías de libros (Ficción, Arte, Tecnología, etc.)
@@ -64,6 +74,14 @@ La base de datos `libreria_db` debe estar disponible en MySQL. El servidor crear
 ```bash
 cd server
 node -e "require('./database').inicializar().then(() => console.log('DB initialized')).catch(e => console.error(e))"
+```
+
+### Cargar el catálogo de ejemplo
+
+```bash
+cd server
+npm run seed          # crea los 15 libros si faltan, sin duplicar
+npm run demo:limpiar  # borra pedidos y repone el stock del catálogo
 ```
 
 ### Iniciar el servidor
@@ -131,6 +149,19 @@ El servidor correrá en `http://localhost:3000` por defecto.
 |--------|----------|-------------|--------------|
 | GET | `/api/estadisticas` | Estadísticas del sistema | Sí (gerente) |
 
+### Usuarios (Gerente, CU-12)
+
+| Método | Endpoint | Descripción | Requiere Auth |
+|--------|----------|-------------|--------------|
+| GET | `/api/usuarios` | Listar cuentas con su rol | Sí (gerente) |
+| PUT | `/api/usuarios/:id/rol` | Cambiar el rol (`usuario` \| `gerente`) | Sí (gerente) |
+
+### Recomendaciones (CU-07)
+
+| Método | Endpoint | Descripción | Requiere Auth |
+|--------|----------|-------------|--------------|
+| GET | `/api/recomendaciones` | Hasta 6 libros de las categorías de las últimas 4 compras, sin los ya comprados | Sí |
+
 ## Flujo de Trabajo
 
 1. **Usuario se registra o inicia sesión** → Recibe JWT token
@@ -143,7 +174,8 @@ El servidor correrá en `http://localhost:3000` por defecto.
 ## Roles
 
 - **usuario**: Puede buscar libros, ver detalles, agregar al carrito, comprar
-- **gerente**: Todo lo de usuario + CRUD de libros, gestión de usuarios, estadísticas, cambiar passwords
+- **gerente**: Todo lo de usuario + CRUD de libros, listar usuarios y cambiar
+  su rol (`/api/usuarios`), estadísticas, cambiar passwords
 
 ## Desarrollo
 
@@ -152,6 +184,13 @@ El servidor correrá en `http://localhost:3000` por defecto.
 1. Importar el router o agregar nuevas secciones en `index.js`
 2. Usar el middleware `autenticarToken` para rutas protegidas
 3. Verificar roles con `if (req.user.rol !== 'gerente')` cuando sea necesario
+
+### Correr las pruebas
+
+```bash
+cd server
+npm test        # node --test; no necesita MySQL, la base está simulada
+```
 
 ### Probar los endpoints
 

@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node index.js",
     "test": "node --test test/",
-    "seed": "node seed-libros.js"
+    "seed": "node seed-libros.js",
+    "demo:limpiar": "node reiniciar-demo.js"
   },
   "keywords": [],
   "type": "commonjs",

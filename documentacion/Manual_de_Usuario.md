@@ -4,7 +4,8 @@ Sistema de gestión de la librería **Los Patismos**. Tiene dos recorridos: el d
 quien compra (catálogo y carrito) y el de quien gestiona (panel del gerente).
 
 Capturas de referencia en `documentacion/capturas/`:
-`01-catalogo.png`, `02-detalle.png`, `03-carrito.png`, `04-panel-gerente.png`.
+`01-catalogo.png`, `02-detalle.png`, `03-carrito.png`, `04-panel-gerente.png`,
+`05-panel-usuarios.png`.
 
 ## 1. Antes de empezar
 
@@ -18,7 +19,7 @@ Desde la carpeta `server/`:
 
 ```bash
 npm install          # solo la primera vez
-npm run seed         # carga 12 libros de ejemplo (se puede repetir)
+npm run seed         # carga 15 libros de ejemplo (se puede repetir)
 npm start            # levanta API y frontend en http://localhost:3000
 ```
 
@@ -112,21 +113,39 @@ Completar título, autor, precio, stock, categoría y (opcional) descripción.
 Escribir el nombre y **Agregar categoría**. Queda disponible en el alta de
 libros y en el filtro del catálogo. No se permiten nombres repetidos.
 
+### 3.6 Usuarios y roles
+
+La sección **Usuarios** lista todas las cuentas con su nombre, email y rol. El
+selector de la columna *Rol* cambia la cuenta entre **usuario** (comprador) y
+**gerente** (administra el local); el cambio se guarda al instante y, si la API
+lo rechaza, el selector vuelve al rol anterior y aparece el motivo.
+
+Sólo ve esta sección quien entró como gerente. Con una sesión de comprador el
+panel entero queda bloqueado y la tabla ni se dibuja.
+
+No se pueden crear ni borrar cuentas desde el panel: cada persona se registra
+sola y las cuentas con pedidos no se borran para no romper el historial.
+
 ## 4. Problemas frecuentes
 
-| síntoma | causa probable | qué hacer |
-|---|---|---|
-| "No se pudo conectar con el servidor" | El servidor Node no está corriendo | `cd server && npm start` |
-| El catálogo aparece vacío | Falta cargar libros | `cd server && npm run seed` |
-| "Credenciales inválidas" | Email o contraseña incorrectos | Revisar mayúsculas; usar los usuarios de prueba de la sección 1 |
-| La sesión se cierra sola | El token vence a las 24 h, o se cerró la pestaña | Volver a ingresar |
-| El panel dice "necesita una sesión de gerente" | Se entró con un usuario comprador | Cerrar sesión e ingresar como `admin@libreria.com` |
+| síntoma                                        | causa probable                                                     | qué hacer                                                       |
+| ---------------------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------- |
+| "No se pudo conectar con el servidor"          | El servidor Node no está corriendo                                 | `cd server && npm start`                                        |
+| El catálogo aparece vacío                      | Falta cargar libros                                                | `cd server && npm run seed`                                     |
+| "Credenciales inválidas"                       | Email o contraseña incorrectos                                     | Revisar mayúsculas; usar los usuarios de prueba de la sección 1 |
+| La sesión se cierra sola                       | El token vence a las 24 h, o se cerró la pestaña                   | Volver a ingresar                                               |
+| El panel dice "necesita una sesión de gerente" | Se entró con un usuario comprador                                  | Cerrar sesión e ingresar como `admin@libreria.com`              |
+| El selector de rol vuelve atrás solo           | El backend rechazó el cambio (token vencido o sesión de comprador) | Volver a ingresar como gerente y reintentar                     |
+| Quedaron pedidos de prueba y el stock bajó     | Se corrió la prueba de humo o una compra de muestra                | `cd server && npm run demo:limpiar`                             |
 
 ## 5. Qué queda afuera de esta versión
 
-- **Gestión de usuarios (CU-12)**: el gerente no puede crear ni borrar usuarios
-  desde el panel; cada uno se registra solo.
-- **Recomendaciones (CU-07)**: no hay sección de sugerencias.
+- **Alta y baja de usuarios (CU-12)**: el gerente lista y cambia roles, pero no
+  crea ni borra cuentas; cada uno se registra solo y borrar una cuenta con
+  pedidos rompería el historial.
+- **Recomendaciones (CU-07)**: el endpoint `GET /api/recomendaciones` devuelve
+  hasta 6 libros de las categorías de las últimas compras, sin los ya
+  comprados, pero todavía no hay una sección en la tienda que los muestre.
 - **Préstamos**: se mencionan en el relevamiento, pero no están entre los 17
   casos de uso acordados.
 
